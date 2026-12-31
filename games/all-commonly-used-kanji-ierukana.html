@@ -1,0 +1,180 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>常用漢字全部言えるかな？</title>
+<meta name="claude:search" content="常用漢字2136字をすべて答えるとクリアになるタイピング形式の漢字ゲーム。タイマーと漢検の級別一覧表があり、原稿用紙風の見た目。漢字クイズ、漢字全部言えるかな。">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfcf8;--ink:#17241d;--rule:#9cc3a8;--green:#2f6b47;--red:#c8321f;box-sizing:border-box;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121a16;--ink:#e8efe9;--rule:#3d5d49;--green:#7fbf97;--red:#ff6b57;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#121a16;--ink:#e8efe9;--rule:#3d5d49;--green:#7fbf97;--red:#ff6b57;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Shippori Mincho",serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:3px double var(--green);text-align:center;padding:8px 12px;z-index:11}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:12}
+#title{margin:0;font-size:clamp(1.2rem,5.5vw,1.8rem);color:var(--green)}
+#timer{font-size:2.1rem;font-weight:800;font-variant-numeric:tabular-nums}
+#count{font-size:1.4rem;margin:4px}
+button,input{font:inherit;border-radius:3px;border:2px solid var(--green)}
+button{background:var(--green);color:var(--bg);padding:6px 14px;cursor:pointer}
+button:disabled,input:disabled{opacity:.35;cursor:default}
+input{width:2.6em;text-align:center;font-size:1.5rem;background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+#give{background:none;color:var(--red);border-color:var(--red)}
+#msg{min-height:1.4em;margin:4px 0 0;font-size:.9rem}
+main{max-width:900px;margin:auto;padding:8px 12px}
+h2{font-size:1.05rem;color:var(--green);margin:20px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(32px,1fr));border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+.grid span{aspect-ratio:1;display:grid;place-items:center;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);font-size:1.15rem;color:var(--rule)}
+.grid .ok{color:var(--ink);animation:pop 1s}
+.grid .miss{color:var(--red)}
+@keyframes pop{from{background:var(--rule)}}
+#fx{position:fixed;inset:0;z-index:20;display:none;place-items:center;overflow:hidden;background:color-mix(in srgb,var(--bg) 88%,transparent)}
+#fx i{position:absolute;top:-10vh;font-style:normal;font-size:2rem;color:var(--green);animation:fall 3s linear infinite}
+@keyframes fall{to{transform:translateY(120vh) rotate(360deg)}}
+#stamp{font-size:clamp(2.5rem,13vw,6rem);font-weight:800;color:var(--red);border:6px double;padding:.1em .4em;animation:hit .6s both;position:relative}
+@keyframes hit{from{transform:scale(3) rotate(-20deg);opacity:0}to{transform:rotate(-6deg)}}
+#result{position:relative;background:var(--bg);border:3px double var(--green);padding:20px 28px;text-align:center}
+#last{font-size:5rem;font-weight:800}
+.share{display:inline-block;margin:8px;padding:6px 14px;border-radius:3px;background:var(--ink);color:var(--bg);text-decoration:none}
+.note{margin:2px;font-size:.75rem}
+.sub{background:none;color:var(--green);font-size:.8rem;padding:2px 10px}
+#help{max-height:30vh;overflow:auto;text-align:left;font-size:.85rem;max-width:36em;margin:auto}
+dialog{background:var(--bg);color:var(--ink);border:3px double var(--green);text-align:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}#fx i{display:none}}
+</style></head><body>
+<header>
+<h1 id="title">常用漢字全部言えるかな？</h1>
+<p class="note">漢検の配当級を参考にした非公式のゲームです</p>
+<div id="timer">00:00:00.00</div>
+<button id="start">ゲーム開始</button>
+<div id="count">0/2136</div>
+<div class="row"><input id="ans" disabled autocomplete="off" aria-label="解答フォーム"><button id="send" disabled>解答する</button><button id="give" disabled>降参する</button></div>
+<p id="msg" role="status"></p>
+<div class="row"><button id="helpBtn" class="sub" aria-expanded="false" aria-controls="help">遊び方を表示</button><button id="mute" class="sub">音：オン</button></div>
+<div id="help" hidden><ul>
+<li>常用漢字2136字を、重複なくすべて解答するとクリアです。</li>
+<li>「ゲーム開始」を押し、漢字を1字入力して「解答する」かEnterキーで解答します。</li>
+<li>途中経過はこのブラウザに保存されます。画面を閉じたり別のタブやアプリに切り替えたりするとタイマーが止まり、「ゲーム再開」で続きから遊べます。</li>
+<li>「降参する」を押して確定すると、ゲーム終了です。終了後にページを再読み込みすると、最初から遊べます。</li>
+<li>予測変換やこの遊び方説明、ゲーム内のボタン等でかなりネタバレを食らいますが、気合で見なかったことにして遊んでください。</li>
+<li style="color: #aaa; font-size: .60rem;">本ゲームは、Claude Sonnet 5.6を用いて作成しています。作者はAIを用いてゲームを制作しそれを公開するのが初めてなのでビビり散らかしております。</li>
+
+</ul></div>
+</header>
+<main></main>
+<div id="fx"></div>
+<dialog id="ask"><p>本当に降参しますか？<br>ここまでの途中経過は消えます。</p><div class="row"><button id="no" autofocus>続ける</button><button id="yes">降参する</button></div></dialog>
+<script>
+const DATA=[["10", "一右雨円王音下火花貝学気九休玉金空月犬見五口校左三山子四糸字耳七車手十出女小上森人水正生青夕石赤千川先早草足村大男竹中虫町天田土二日入年白八百文木本名目立力林六"], ["9", "引羽雲園遠何科夏家歌画回会海絵外角楽活間丸岩顔汽記帰弓牛魚京強教近兄形計元言原戸古午後語工公広交光考行高黄合谷国黒今才細作算止市矢姉思紙寺自時室社弱首秋週春書少場色食心新親図数西声星晴切雪船線前組走多太体台地池知茶昼長鳥朝直通弟店点電刀冬当東答頭同道読内南肉馬売買麦半番父風分聞米歩母方北毎妹万明鳴毛門夜野友用曜来里理話"], ["8", "悪安暗医委意育員院飲運泳駅央横屋温化荷界開階寒感漢館岸起期客究急級宮球去橋業曲局銀区苦具君係軽血決研県庫湖向幸港号根祭皿仕死使始指歯詩次事持式実写者主守取酒受州拾終習集住重宿所暑助昭消商章勝乗植申身神真深進世整昔全相送想息速族他打対待代第題炭短談着注柱丁帳調追定庭笛鉄転都度投豆島湯登等動童農波配倍箱畑発反坂板皮悲美鼻筆氷表秒病品負部服福物平返勉放味命面問役薬由油有遊予羊洋葉陽様落流旅両緑礼列練路和"], ["7", "愛案以衣位茨印英栄媛塩岡億加果貨課芽賀改械害街各覚潟完官管関観願岐希季旗器機議求泣給挙漁共協鏡競極熊訓軍郡群径景芸欠結建健験固功好香候康佐差菜最埼材崎昨札刷察参産散残氏司試児治滋辞鹿失借種周祝順初松笑唱焼照城縄臣信井成省清静席積折節説浅戦選然争倉巣束側続卒孫帯隊達単置仲沖兆低底的典伝徒努灯働特徳栃奈梨熱念敗梅博阪飯飛必票標不夫付府阜富副兵別辺変便包法望牧末満未民無約勇要養浴利陸良料量輪類令冷例連老労録"], ["6", "圧囲移因永営衛易益液演応往桜可仮価河過快解格確額刊幹慣眼紀基寄規喜技義逆久旧救居許境均禁句型経潔件険検限現減故個護効厚耕航鉱構興講告混査再災妻採際在財罪殺雑酸賛士支史志枝師資飼示似識質舎謝授修述術準序招証象賞条状常情織職制性政勢精製税責績接設絶祖素総造像増則測属率損貸態団断築貯張停提程適統堂銅導得毒独任燃能破犯判版比肥非費備評貧布婦武復複仏粉編弁保墓報豊防貿暴脈務夢迷綿輸余容略留領歴"], ["5", "胃異遺域宇映延沿恩我灰拡革閣割株干巻看簡危机揮貴疑吸供胸郷勤筋系敬警劇激穴券絹権憲源厳己呼誤后孝皇紅降鋼刻穀骨困砂座済裁策冊蚕至私姿視詞誌磁射捨尺若樹収宗就衆従縦縮熟純処署諸除承将傷障蒸針仁垂推寸盛聖誠舌宣専泉洗染銭善奏窓創装層操蔵臓存尊退宅担探誕段暖値宙忠著庁頂腸潮賃痛敵展討党糖届難乳認納脳派拝背肺俳班晩否批秘俵腹奮並陛閉片補暮宝訪亡忘棒枚幕密盟模訳郵優預幼欲翌乱卵覧裏律臨朗論"], ["4", "握扱依威為偉違維緯壱芋陰隠影鋭越援煙鉛縁汚押奥憶菓暇箇雅介戒皆壊較獲刈甘汗乾勧歓監環鑑含奇祈鬼幾輝儀戯詰却脚及丘朽巨拠距御凶叫狂況狭恐響驚仰駆屈掘繰恵傾継迎撃肩兼剣軒圏堅遣玄枯誇鼓互抗攻更恒荒項稿豪込婚鎖彩歳載剤咲惨旨伺刺脂紫雌執芝斜煮釈寂朱狩趣需舟秀襲柔獣瞬旬巡盾召床沼称紹詳丈畳殖飾触侵振浸寝慎震薪尽陣尋吹是姓征跡占扇鮮訴僧燥騒贈即俗耐替沢拓濁脱丹淡嘆端弾恥致遅蓄跳徴澄沈珍抵堤摘滴添殿吐途渡奴怒到逃倒唐桃透盗塔稲踏闘胴峠突鈍曇弐悩濃杯輩拍泊迫薄爆髪抜罰般販搬範繁盤彼疲被避尾微匹描浜敏怖浮普腐敷膚賦舞幅払噴柄壁捕舗抱峰砲忙坊肪冒傍帽凡盆慢漫妙眠矛霧娘茂猛網黙紋躍雄与誉溶腰踊謡翼雷頼絡欄離粒慮療隣涙隷齢麗暦劣烈恋露郎惑腕"], ["3", "哀慰詠悦閲炎宴欧殴乙卸穏佳架華嫁餓怪悔塊慨該概郭隔穫岳掛滑肝冠勘貫喚換敢緩企忌軌既棋棄騎欺犠菊吉喫虐虚峡脅凝斤緊愚偶遇刑契啓掲携憩鶏鯨倹賢幻孤弧雇顧娯悟孔巧甲坑拘郊控慌硬絞綱酵克獄恨紺魂墾債催削搾錯撮擦暫祉施諮侍慈軸疾湿赦邪殊寿潤遵如徐匠昇掌晶焦衝鐘冗嬢錠譲嘱辱伸辛審炊粋衰酔遂穂随髄瀬牲婿請斥隻惜籍摂潜繕阻措粗礎双桑掃葬遭憎促賊怠胎袋逮滞滝択卓託諾奪胆鍛壇稚畜窒抽鋳駐彫超聴陳鎮墜帝訂締哲斗塗凍陶痘匿篤豚尿粘婆排陪縛伐帆伴畔藩蛮卑碑泌姫漂苗赴符封伏覆紛墳癖募慕簿芳邦奉胞倣崩飽縫乏妨房某膨謀墨没翻魔埋膜又魅滅免幽誘憂揚揺擁抑裸濫吏隆了猟陵糧厘励零霊裂廉錬炉浪廊楼漏湾"], ["準2", "亜尉逸姻韻畝浦疫謁猿凹翁虞渦禍靴寡稼蚊拐懐劾涯垣核殻嚇括喝渇褐轄且缶陥患堪棺款閑寛憾還艦頑飢宜偽擬糾窮拒享挟恭矯暁菌琴謹襟吟隅勲薫茎渓蛍慶傑嫌献謙繭顕懸弦呉碁江肯侯洪貢溝衡購拷剛酷昆懇唆詐砕宰栽斎索酢桟傘肢嗣賜璽漆遮蛇酌爵珠儒囚臭愁酬醜汁充渋銃叔淑粛塾俊准殉循庶緒叙升抄肖尚宵症祥渉訟硝粧詔奨彰償礁浄剰壌醸津唇娠紳診刃迅甚帥睡枢崇据杉斉逝誓析拙窃仙栓旋践遷薦繊禅漸租疎塑壮荘捜挿曹喪槽霜藻妥堕惰駄泰濯但棚痴逐秩嫡衷弔挑眺釣懲勅朕塚漬坪呈廷邸亭貞逓偵艇泥迭徹撤悼搭棟筒謄騰洞督凸屯軟尼妊忍寧把覇廃培媒賠伯舶漠肌鉢閥煩頒妃披扉罷猫賓頻瓶扶附譜侮沸雰憤丙併塀幣弊偏遍泡俸褒剖紡朴僕撲堀奔麻摩磨抹岬銘妄盲耗厄愉諭癒唯悠猶裕融庸窯羅酪痢履柳竜硫虜涼僚寮倫累塁戻鈴賄枠"], ["2", "挨曖宛嵐畏萎椅彙咽淫唄鬱怨艶旺臆俺苛牙瓦楷潰諧崖蓋骸柿顎葛釜鎌韓玩伎亀毀畿臼嗅巾僅錦惧串窟詣憬稽隙桁拳鍵舷股虎錮勾梗喉乞傲駒頃痕沙挫采塞柵刹拶斬恣摯餌叱嫉腫呪袖羞蹴憧拭尻芯腎須裾凄醒脊戚煎羨腺詮箋膳狙遡曽爽痩踪捉遜汰唾堆戴誰旦綻緻酎貼嘲捗椎爪鶴諦溺填妬賭藤瞳頓貪丼那謎鍋匂虹捻罵剥箸氾汎斑眉膝肘訃蔽餅璧蔑哺蜂貌頬睦勃昧枕蜜冥麺冶弥闇喩湧妖瘍沃拉辣藍璃慄侶瞭瑠呂賂弄籠麓脇"]];
+const $=id=>document.getElementById(id), cells=new Map(), done=new Set();
+const main=document.querySelector("main");
+for(const [lv,chars] of DATA){
+  const h=document.createElement("h2");h.textContent=`${lv}級（${[...chars].length}字）`;
+  const g=document.createElement("div");g.className="grid";
+  for(const c of chars){const s=document.createElement("span");s.textContent="？";g.append(s);cells.set(c,s)}
+  main.append(h,g);
+}
+const total=cells.size, variants={"𠮟":"叱","塡":"填","剝":"剥","頰":"頬"};
+$("count").textContent=`0/${total}`;
+let t0=0,tick=0,playing=false,audio=null;
+const fmt=ms=>{const c=Math.floor(ms/10),p=n=>String(n).padStart(2,"0");return `${p(Math.floor(c/360000))}:${p(Math.floor(c/6000)%60)}:${p(Math.floor(c/100)%60)}.${p(c%100)}`};
+function beep(freqs,len=.15){
+  if(!audio||muted)return;
+  freqs.forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.1;
+    o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
+    o.connect(g).connect(audio.destination);o.start(t);o.stop(t+len)});
+}
+function shareLink(time,last){
+  const text=`常用漢字全部言えるかな？に挑戦！\n${last?"ゲームクリア":"降参"}：${done.size}/${total}字を解答\n${last?"クリアタイム":"タイム"}：${fmt(time)}`+(last?`\n最後に解答した漢字：「${last}」`:"")+"\n（あとでここにゲームのリンクが入ります）"+"\n#常用漢字全部言えるかな";
+  const a=document.createElement("a");a.className="share";a.textContent="結果をXに共有する";
+  a.href="https://x.com/intent/post?text="+encodeURIComponent(text);a.target="_blank";a.rel="noopener";
+  return a;
+}
+function stop(){try{localStorage.removeItem(KEY)}catch(e){}playing=false;clearInterval(tick);for(const id of ["ans","send","give"])$(id).disabled=true}
+$("start").onclick=()=>{
+  try{audio=new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){}
+  load();playing=true;t0=performance.now()-saved;save();$("msg").textContent="";
+  tick=setInterval(()=>$("timer").textContent=fmt(performance.now()-t0),31);
+  $("start").disabled=true;for(const id of ["ans","send","give"])$(id).disabled=false;
+  $("ans").focus();
+};
+function submit(){
+  if(!playing)return;
+  const raw=[...$("ans").value.trim()][0];
+  if(!raw)return;
+  const c=variants[raw]||raw, cell=cells.get(c);
+  $("ans").value="";$("ans").focus();
+  if(!cell){$("msg").textContent=`「${raw}」は常用漢字ではありません`;return}
+  if(done.has(c)){$("msg").textContent=`「${raw}」は解答済みです`;return}
+  const time=performance.now()-t0;
+  done.add(c);cell.textContent=c;cell.className="ok";
+  $("count").textContent=`${done.size}/${total}`;$("msg").textContent=`「${c}」正解`;
+  beep([880,1320]);save();
+  if(done.size===total)clearGame(time,c);
+}
+function clearGame(time,last){
+  stop();$("timer").textContent=fmt(time);$("msg").after(shareLink(time,last));
+  beep([523,659,784,1047,784,1047],.4);
+  const fx=$("fx");fx.style.display="grid";
+  fx.innerHTML='<div id="stamp">全制覇</div>';
+  for(let i=0;i<60;i++){const e=document.createElement("i");e.textContent=[...cells.keys()][Math.random()*total|0];e.style.left=Math.random()*100+"%";e.style.animationDelay=-Math.random()*3+"s";fx.append(e)}
+  setTimeout(()=>{
+    $("stamp").remove();
+    fx.insertAdjacentHTML("beforeend",`<div id="result"><h1>ゲームクリア</h1><div>クリアタイム ${fmt(time)}</div><div>最後に解答した漢字</div><div id="last">${last}</div><button id="close">一覧表を見る</button></div>`);
+    $("close").onclick=()=>fx.style.display="none";
+    $("result").append(document.createElement("br"),shareLink(time,last));
+  },2500);
+}
+$("send").onclick=submit;
+const input=$("ans");
+const trim=()=>{input.value=[...input.value].slice(0,1).join("")};
+input.addEventListener("input",e=>{if(!e.isComposing)trim()});
+input.addEventListener("compositionend",trim);
+input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();submit()}});
+function giveUp(){
+  if(!playing)return;const time=performance.now()-t0;stop();$("timer").textContent=fmt(time);$("msg").after(shareLink(time));
+  for(const [c,s] of cells)if(!done.has(c)){s.textContent=c;s.className="miss"}
+  $("msg").textContent="ゲームオーバー（もう一度遊ぶにはページを再読み込みしてください）";
+};
+const KEY="joyo-progress", ask=$("ask");
+let saved=0, muted=false;
+function save(){
+  if(!playing)return;
+  try{localStorage.setItem(KEY,JSON.stringify({done:[...done],ms:performance.now()-t0}))}
+  catch(e){$("msg").textContent="このブラウザでは途中経過を保存できません"}
+}
+function load(){
+  try{
+    const d=JSON.parse(localStorage.getItem(KEY));
+    if(!d)return;
+    saved=d.ms;
+    for(const c of d.done){const s=cells.get(c);if(s){done.add(c);s.textContent=c;s.className="ok"}}
+    $("count").textContent=`${done.size}/${total}`;
+    $("timer").textContent=fmt(saved);
+    $("start").textContent="ゲーム再開";
+  }catch(e){}
+}
+function pause(){
+  if(!playing)return;
+  save();saved=performance.now()-t0;playing=false;clearInterval(tick);ask.close();
+  for(const id of ["ans","send","give"])$(id).disabled=true;
+  $("timer").textContent=fmt(saved);
+  $("start").disabled=false;$("start").textContent="ゲーム再開";
+  $("msg").textContent="中断中です";
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+addEventListener("pagehide",pause);
+setInterval(save,1000);
+$("give").onclick=()=>{if(playing)ask.showModal()};
+$("no").onclick=()=>ask.close();
+$("yes").onclick=()=>{ask.close();giveUp()};
+$("helpBtn").onclick=()=>{
+  const h=$("help");h.hidden=!h.hidden;
+  $("helpBtn").textContent=h.hidden?"遊び方を表示":"遊び方を隠す";
+  $("helpBtn").setAttribute("aria-expanded",!h.hidden);
+};
+function showMute(){$("mute").textContent=muted?"音：オフ":"音：オン"}
+try{muted=localStorage.getItem("joyo-muted")==="1"}catch(e){}
+$("mute").onclick=()=>{muted=!muted;showMute();try{localStorage.setItem("joyo-muted",muted?"1":"0")}catch(e){}};
+showMute();load();
+</script></body></html>
