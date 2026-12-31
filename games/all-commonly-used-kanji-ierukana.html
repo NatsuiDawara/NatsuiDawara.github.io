@@ -55,7 +55,8 @@ dialog{background:var(--bg);color:var(--ink);border:3px double var(--green);text
 <li>常用漢字2136字を、重複なくすべて解答するとクリアです。</li>
 <li>「ゲーム開始」を押し、漢字を1字入力して「解答する」かEnterキーで解答します。</li>
 <li>途中経過はこのブラウザに保存されます。画面を閉じたり別のタブやアプリに切り替えたりするとタイマーが止まり、「ゲーム再開」で続きから遊べます。</li>
-<li>「降参する」を押して確定すると、ゲーム終了です。終了後にページを再読み込みすると、最初から遊べます。</li>
+<li>「降参する」ボタンから降参することもできます。ゲームクリア扱いとはなりませんが、思い出せなかった漢字を見て悔しがったりするのにお使いください。</li>
+<li>もう一度最初からゲームを遊びたいときは、ゲームクリアor降参後にページを再読み込みしてください。</li>
 <li>予測変換やこの遊び方説明、ゲーム内のボタン等でかなりネタバレを食らいますが、気合で見なかったことにして遊んでください。</li>
 <li style="color: #aaa; font-size: .60rem;">本ゲームは、Claude Sonnet 5.6を用いて作成しています。作者はAIを用いてゲームを制作しそれを公開するのが初めてなのでビビり散らかしております。</li>
 
@@ -85,7 +86,7 @@ function beep(freqs,len=.15){
     o.connect(g).connect(audio.destination);o.start(t);o.stop(t+len)});
 }
 function shareLink(time,last){
-  const text=`常用漢字全部言えるかな？に挑戦！\n${last?"ゲームクリア":"降参"}：${done.size}/${total}字を解答\n${last?"クリアタイム":"タイム"}：${fmt(time)}`+(last?`\n最後に解答した漢字：「${last}」`:"")+"\n（あとでここにゲームのリンクが入ります）"+"\n#常用漢字全部言えるかな";
+  const text=`常用漢字全部言えるかな？に挑戦！\n${last?"ゲームクリア":"降参"}：${done.size}/${total}字を解答\n${last?"クリアタイム":"タイム"}：${fmt(time)}`+(last?`\n最後に解答した漢字：「${last}」`:"")+"\nhttps://natsuidawara.github.io/games/all-commonly-used-kanji-ierukana"+"\n#常用漢字全部言えるかな";
   const a=document.createElement("a");a.className="share";a.textContent="結果をXに共有する";
   a.href="https://x.com/intent/post?text="+encodeURIComponent(text);a.target="_blank";a.rel="noopener";
   return a;
